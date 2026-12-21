@@ -264,3 +264,15 @@ a.btn,a.pill,a.cat{text-decoration:none}a.pill,a.cat{color:var(--tx)}a.cat{displ
 html{transition:background-color .25s}
 body{transition:background-color .25s,color .25s}
 @media(prefers-reduced-motion:reduce){.tt-knob,.tt-icon,html,body{transition:none}}
+/* Theme swipe (useTheme): the old theme stays put while the new one is revealed by a soft-edged
+   band sweeping across. The mask is 250% wide: solid for its first 40%, clear for its last 40%. */
+html[data-swipe],html[data-swipe] body{transition:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-swipe]::view-transition-new(root){
+  -webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) no-repeat;
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;
+  animation:theme-swipe .7s cubic-bezier(.65,0,.35,1) both}
+html[data-swipe="rtl"]::view-transition-new(root){
+  -webkit-mask-image:linear-gradient(270deg,#000 40%,transparent 60%);mask-image:linear-gradient(270deg,#000 40%,transparent 60%);
+  animation-direction:reverse}
+@keyframes theme-swipe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}

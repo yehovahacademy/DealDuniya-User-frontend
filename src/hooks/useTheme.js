@@ -37,13 +37,24 @@ export default function useTheme() {
   }, []);
 
   const toggle = useCallback(() => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     try {
       localStorage.setItem(KEY, next);
     } catch {
       /* storage unavailable — still switch for this visit */
     }
-    window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+    const apply = () => {
+      root.dataset.theme = next; // set synchronously so the view transition snapshots the new theme
+      window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+    };
+
+    // Swipe the new theme across the screen, in the direction the toggle's knob moves.
+    // Without the View Transitions API, or with reduced motion, it just switches (with the CSS fade).
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) return apply();
+    root.dataset.swipe = next === "dark" ? "ltr" : "rtl";
+    document.startViewTransition(apply).finished.finally(() => delete root.dataset.swipe);
   }, []);
 
   return [theme, toggle];
